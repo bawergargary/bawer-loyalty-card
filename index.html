@@ -78,4 +78,400 @@
       transition: 0.2s;
     }
 
-    .tab-btn
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07111d;
+    }
+
+    .loyalty-card {
+      background: linear-gradient(145deg, #162b45, #0e1a2b);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .shop-name {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-2);
+      letter-spacing: 0.3px;
+    }
+
+    .shop-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .points-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .customer-line {
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stamp {
+      height: 62px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(124, 196, 250, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+
+    .stamp.active {
+      border-style: solid;
+      border-color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.22);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .reward-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      background: rgba(46, 160, 67, 0.14);
+      border: 1px solid rgba(46, 160, 67, 0.4);
+      color: #8ce99a;
+      display: none;
+    }
+
+    .reward-box.show {
+      display: block;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07111d;
+      grid-column: span 2;
+    }
+
+    .btn-redeem {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .footer strong {
+      color: var(--accent-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <span class="badge">نسخة عرض تجريبية (Demo)</span>
+      <span class="badge" id="goalText">الهدف: 6 أختام</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCustomer" onclick="switchTab('customer')">بطاقة الزبون</button>
+      <button class="tab-btn" id="tabCashier" onclick="switchTab('cashier')">لوحة الكاشير</button>
+    </div>
+
+    <div class="loyalty-card">
+      <div class="card-header">
+        <div>
+          <h1 class="shop-name" id="displayShop">Mavi Coffee</h1>
+          <p class="shop-sub" id="displayReward">المكافأة: مشروب مجاني عند اكتمال 6 زيارات</p>
+        </div>
+        <div class="points-pill" id="pointsCount">0 / 6</div>
+      </div>
+
+      <div class="customer-line">
+        <span>الزبون: <strong id="displayCustomer">ضيف مميز</strong></span>
+        <span id="statusText">بانتظار الختم الأول</span>
+      </div>
+
+      <div class="stamps" id="stampsGrid"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>نسبة التقدم نحو المكافأة</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="reward-box" id="rewardBox">
+        مبروك! اكتملت الأختام — الزبون مؤهل الآن للحصول على مشروب مجاني من Mavi Coffee.
+      </div>
+    </div>
+
+    <div class="panel" id="cashierPanel" style="display: none;">
+      <h3>إدارة البطاقة والتخصيص الفوري</h3>
+
+      <div class="field">
+        <label>اسم الزبون</label>
+        <input type="text" id="inputCustomer" placeholder="مثال: أحمد" oninput="updateMeta()" />
+      </div>
+
+      <div class="field">
+        <label>اسم المحل أو الكافيه</label>
+        <input type="text" id="inputShop" placeholder="Mavi Coffee" oninput="updateMeta()" />
+      </div>
+
+      <div class="field">
+        <label>وصف المكافأة</label>
+        <input type="text" id="inputReward" placeholder="مثال: مشروب مجاني عند 6 أختام" oninput="updateMeta()" />
+      </div>
+
+      <div class="actions">
+        <button class="action btn-add" onclick="addStamp()">+ إضافة ختم (زيارة جديدة)</button>
+        <button class="action btn-redeem" onclick="redeemReward()">صرف المكافأة</button>
+        <button class="action btn-reset" onclick="resetCard()">تصفير البطاقة</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      نظام ولاء رقمي بدون أجهزة أو تعقيد<br />
+      تصميم وتطوير: <strong>Bawer Khalaf Gargary</strong>
+    </div>
+  </div>
+
+  <script>
+    const GOAL = 6;
+    const STORAGE_KEY = "mavi_coffee_loyalty_v1";
+
+    let state = {
+      stamps: 0,
+      customer: "ضيف مميز",
+      shop: "Mavi Coffee",
+      reward: "المكافأة: مشروب مجاني عند اكتمال 6 زيارات"
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = { ...state, ...JSON.parse(saved) };
+        } catch (e) {}
+      }
+      document.getElementById("inputCustomer").value =
+        state.customer === "ضيف مميز" ? "" : state.customer;
+      document.getElementById("inputShop").value = state.shop;
+      document.getElementById("inputReward").value =
+        state.reward.replace(/^المكافأة:\s*/, "");
+      render();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+      const isCustomer = tab === "customer";
+      document.getElementById("tabCustomer").classList.toggle("active", isCustomer);
+      document.getElementById("tabCashier").classList.toggle("active", !isCustomer);
+      document.getElementById("cashierPanel").style.display = isCustomer ? "none" : "block";
+    }
+
+    function updateMeta() {
+      const custVal = document.getElementById("inputCustomer").value.trim();
+      const shopVal = document.getElementById("inputShop").value.trim();
+      const rewVal = document.getElementById("inputReward").value.trim();
+
+      state.customer = custVal || "ضيف مميز";
+      state.shop = shopVal || "Mavi Coffee";
+      state.reward = rewVal
+        ? (rewVal.startsWith("المكافأة:") ? rewVal : "المكافأة: " + rewVal)
+        : "المكافأة: مشروب مجاني عند اكتمال 6 زيارات";
+
+      saveState();
+      render();
+    }
+
+    function addStamp() {
+      if (state.stamps < GOAL) {
+        state.stamps += 1;
+        saveState();
+        render();
+      }
+    }
+
+    function redeemReward() {
+      if (state.stamps >= GOAL) {
+        state.stamps = 0;
+        saveState();
+        render();
+        alert("تم صرف المكافأة بنجاح وتصفير البطاقة لدورة جديدة.");
+      } else {
+        alert("البطاقة لم تكتمل بعد. تحتاج إلى " + (GOAL - state.stamps) + " أختام إضافية.");
+      }
+    }
+
+    function resetCard() {
+      state.stamps = 0;
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById("displayShop").textContent = state.shop;
+      document.getElementById("displayReward").textContent = state.reward;
+      document.getElementById("displayCustomer").textContent = state.customer;
+      document.getElementById("pointsCount").textContent = `${state.stamps} / ${GOAL}`;
+
+      const percent = Math.round((state.stamps / GOAL) * 100);
+      document.getElementById("progressPercent").textContent = `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+
+      const rewardBox = document.getElementById("rewardBox");
+      const statusText = document.getElementById("statusText");
+
+      if (state.stamps >= GOAL) {
+        rewardBox.classList.add("show");
+        statusText.textContent = "جاهز لاستلام المكافأة";
+      } else {
+        rewardBox.classList.remove("show");
+        statusText.textContent =
+          state.stamps === 0
+            ? "بانتظار الختم الأول"
+            : `متبقي ${GOAL - state.stamps} أختام`;
+      }
+
+      const grid = document.getElementById("stampsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= GOAL; i++) {
+        const active = i <= state.stamps;
+        const el = document.createElement("div");
+        el.className = "stamp" + (active ? " active" : "");
+        el.innerHTML = active
+          ? `<span>ختم #${i}</span><small>مكتمل</small>`
+          : `<span>ختم #${i}</span><small>فارغ</small>`;
+        grid.appendChild(el);
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
