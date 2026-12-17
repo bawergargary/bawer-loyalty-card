@@ -43,6 +43,7 @@
       align-items: center;
       margin-bottom: 14px;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -53,6 +54,17 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+    }
+
+    .qr-trigger {
+      background: rgba(124, 196, 250, 0.14);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .tabs {
@@ -104,7 +116,6 @@
       font-size: 22px;
       font-weight: 800;
       color: var(--accent-2);
-      letter-spacing: 0.3px;
     }
 
     .shop-sub {
@@ -270,6 +281,67 @@
       color: var(--text);
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 6px;
+      color: var(--accent-2);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .qr-box img {
+      display: block;
+      width: 190px;
+      height: 190px;
+    }
+
+    .close-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07111d;
+      cursor: pointer;
+    }
+
     .footer {
       text-align: center;
       font-size: 12px;
@@ -286,11 +358,11 @@
 <body>
   <div class="app">
     <div class="top-bar">
-      <span class="badge">نسخة عرض تجريبية (Demo)</span>
-      <span class="badge" id="goalText">الهدف: 6 أختام</span>
+      <span class="badge" id="modeBadge">Mavi Coffee • ولاء رقمي</span>
+      <button class="qr-trigger" id="qrBtn" onclick="openQrModal()">باركود الزبون (QR)</button>
     </div>
 
-    <div class="tabs">
+    <div class="tabs" id="tabsBar">
       <button class="tab-btn active" id="tabCustomer" onclick="switchTab('customer')">بطاقة الزبون</button>
       <button class="tab-btn" id="tabCashier" onclick="switchTab('cashier')">لوحة الكاشير</button>
     </div>
@@ -357,9 +429,24 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="qrModal" onclick="closeQrOnBackdrop(event)">
+    <div class="modal-card">
+      <h3>باركود واجهة الزبون</h3>
+      <p>اطلب من الزبون مسح هذا الباركود لفتح بطاقة الزبون فقط</p>
+      <div class="qr-box">
+        <img id="qrImage" alt="QR Code" />
+      </div>
+      <button class="close-btn" onclick="closeQrModal()">إغلاق</button>
+    </div>
+  </div>
+
   <script>
     const GOAL = 6;
     const STORAGE_KEY = "mavi_coffee_loyalty_v1";
+    const CUSTOMER_URL = "https://bawergargary.github.io/bawer-loyalty-card/?mode=customer";
+
+    const params = new URLSearchParams(window.location.search);
+    const isCustomerOnly = params.get("mode") === "customer";
 
     let state = {
       stamps: 0,
@@ -367,6 +454,33 @@
       shop: "Mavi Coffee",
       reward: "المكافأة: مشروب مجاني عند اكتمال 6 زيارات"
     };
+
+    function applyCustomerOnlyMode() {
+      if (isCustomerOnly) {
+        document.getElementById("tabsBar").style.display = "none";
+        document.getElementById("cashierPanel").style.display = "none";
+        document.getElementById("qrBtn").style.display = "none";
+        document.getElementById("modeBadge").textContent = "بطاقة الزبون • Mavi Coffee";
+      }
+    }
+
+    function openQrModal() {
+      const qrSrc =
+        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+        encodeURIComponent(CUSTOMER_URL);
+      document.getElementById("qrImage").src = qrSrc;
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    function closeQrOnBackdrop(e) {
+      if (e.target.id === "qrModal") {
+        closeQrModal();
+      }
+    }
 
     function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -380,6 +494,7 @@
       document.getElementById("inputShop").value = state.shop;
       document.getElementById("inputReward").value =
         state.reward.replace(/^المكافأة:\s*/, "");
+      applyCustomerOnlyMode();
       render();
     }
 
@@ -388,6 +503,7 @@
     }
 
     function switchTab(tab) {
+      if (isCustomerOnly) return;
       const isCustomer = tab === "customer";
       document.getElementById("tabCustomer").classList.toggle("active", isCustomer);
       document.getElementById("tabCashier").classList.toggle("active", !isCustomer);
