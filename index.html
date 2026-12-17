@@ -200,6 +200,31 @@
       transition: width 0.25s ease;
     }
 
+    .earn-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(124, 196, 250, 0.14);
+    }
+
+    .earn-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07111d;
+    }
+
+    .earn-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .reward-box {
       margin-top: 12px;
       padding: 11px 13px;
@@ -393,6 +418,11 @@
         </div>
       </div>
 
+      <div class="earn-box" id="customerEarnBox" style="display: none;">
+        <button class="earn-btn" onclick="claimStampWithPin()">كسب ختم جديد (يتطلب كود الكاشير)</button>
+        <div class="earn-hint">كود الكاشير التجريبي الحالي: <strong>1234</strong></div>
+      </div>
+
       <div class="reward-box" id="rewardBox">
         مبروك! اكتملت الأختام — الزبون مؤهل الآن للحصول على مشروب مجاني من Mavi Coffee.
       </div>
@@ -414,6 +444,11 @@
       <div class="field">
         <label>وصف المكافأة</label>
         <input type="text" id="inputReward" placeholder="مثال: مشروب مجاني عند 6 أختام" oninput="updateMeta()" />
+      </div>
+
+      <div class="field">
+        <label>كود الكاشير لكسب الختم</label>
+        <input type="text" id="inputPin" value="1234" oninput="updatePin()" />
       </div>
 
       <div class="actions">
@@ -442,7 +477,7 @@
 
   <script>
     const GOAL = 6;
-    const STORAGE_KEY = "mavi_coffee_loyalty_v1";
+    const STORAGE_KEY = "mavi_coffee_loyalty_v2";
     const CUSTOMER_URL = "https://bawergargary.github.io/bawer-loyalty-card/?mode=customer";
 
     const params = new URLSearchParams(window.location.search);
@@ -452,7 +487,8 @@
       stamps: 0,
       customer: "ضيف مميز",
       shop: "Mavi Coffee",
-      reward: "المكافأة: مشروب مجاني عند اكتمال 6 زيارات"
+      reward: "المكافأة: مشروب مجاني عند اكتمال 6 زيارات",
+      pin: "1234"
     };
 
     function applyCustomerOnlyMode() {
@@ -460,6 +496,7 @@
         document.getElementById("tabsBar").style.display = "none";
         document.getElementById("cashierPanel").style.display = "none";
         document.getElementById("qrBtn").style.display = "none";
+        document.getElementById("customerEarnBox").style.display = "block";
         document.getElementById("modeBadge").textContent = "بطاقة الزبون • Mavi Coffee";
       }
     }
@@ -494,6 +531,7 @@
       document.getElementById("inputShop").value = state.shop;
       document.getElementById("inputReward").value =
         state.reward.replace(/^المكافأة:\s*/, "");
+      document.getElementById("inputPin").value = state.pin || "1234";
       applyCustomerOnlyMode();
       render();
     }
@@ -523,6 +561,29 @@
 
       saveState();
       render();
+    }
+
+    function updatePin() {
+      const pinVal = document.getElementById("inputPin").value.trim();
+      state.pin = pinVal || "1234";
+      saveState();
+    }
+
+    function claimStampWithPin() {
+      if (state.stamps >= GOAL) {
+        alert("البطاقة مكتملة بالفعل! يمكنك استلام المكافأة.");
+        return;
+      }
+      const entered = prompt("أدخل كود الكاشير لإضافة الختم:");
+      if (entered === null) return;
+      if (entered.trim() === (state.pin || "1234")) {
+        state.stamps += 1;
+        saveState();
+        render();
+        alert("مبروك! تمت إضافة ختم جديد بنجاح.");
+      } else {
+        alert("كود الكاشير غير صحيح.");
+      }
     }
 
     function addStamp() {
